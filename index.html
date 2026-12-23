@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>my chord project</title>
+  <style>
+    :root {
+      --paper: #f7f2df;
+      --ink: #171717;
+      --pink: #ff5d9e;
+      --blue: #67c7ff;
+      --yellow: #ffe56b;
+      --green: #91df9f;
+      --purple: #b89cff;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Comic Sans MS", "Bradley Hand", "Trebuchet MS", cursive;
+      background:
+        radial-gradient(circle at 12% 8%, rgba(255, 93, 158, .18) 0 2px, transparent 3px),
+        radial-gradient(circle at 88% 17%, rgba(103, 199, 255, .22) 0 3px, transparent 4px),
+        linear-gradient(90deg, rgba(20, 20, 20, .035) 1px, transparent 1px),
+        var(--paper);
+      background-size: 26px 26px, 34px 34px, 24px 24px, auto;
+      color: var(--ink);
+      line-height: 1.45;
+      padding: 28px 16px 64px;
+    }
+
+    main {
+      max-width: 760px;
+      margin: 0 auto;
+      position: relative;
+    }
+
+    main::before {
+      content: "music theory stuff lol";
+      position: absolute;
+      right: 8px;
+      top: -18px;
+      z-index: 2;
+      padding: 4px 9px;
+      border: 2px solid var(--ink);
+      background: var(--green);
+      font-size: .78rem;
+      font-weight: 900;
+      transform: rotate(3deg);
+      box-shadow: 3px 3px 0 var(--ink);
+    }
+
+    h1 {
+      display: inline-block;
+      font-size: clamp(2.1rem, 8vw, 4.2rem);
+      line-height: .92;
+      letter-spacing: -0.07em;
+      margin: 14px 0 18px;
+      transform: rotate(-1deg);
+      text-shadow: 3px 3px 0 var(--yellow);
+    }
+
+    h2 {
+      display: inline-block;
+      font-size: 1.35rem;
+      margin: 38px 0 8px;
+      padding: 3px 8px 2px 6px;
+      background: var(--yellow);
+      border: 2px solid var(--ink);
+      box-shadow: 4px 4px 0 var(--ink);
+      transform: rotate(.8deg);
+    }
+
+    p {
+      color: #3f3f3f;
+      margin: 0 0 16px;
+      max-width: 620px;
+    }
+
+    .row {
+      display: flex;
+      gap: 9px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    button {
+      font: inherit;
+      font-weight: 800;
+      font-size: .92rem;
+      padding: 9px 13px;
+      border-radius: 7px 12px 6px 10px;
+      border: 2px solid var(--ink);
+      background: #fffdf5;
+      color: var(--ink);
+      cursor: pointer;
+      box-shadow: 3px 3px 0 var(--ink);
+      transition: transform .08s ease, box-shadow .08s ease;
+    }
+
+    button:hover {
+      transform: translate(-1px, -1px) rotate(-.4deg);
+      box-shadow: 5px 5px 0 var(--ink);
+    }
+
+    button:active {
+      transform: translate(3px, 3px);
+      box-shadow: 0 0 0 var(--ink);
+    }
+
+    button.active {
+      background: var(--pink);
+      transform: rotate(-1deg);
+    }
+
+    .chords {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin: 20px 0 14px;
+    }
+
+    .chord-card {
+      text-align: left;
+      min-height: 112px;
+      padding: 12px;
+      border-radius: 9px 4px 13px 5px;
+      background: #fffdf5;
+    }
+
+    .chord-card:nth-child(1) { transform: rotate(-1.2deg); background: #ffd8e7; }
+    .chord-card:nth-child(2) { transform: rotate(.8deg); background: #d9efff; }
+    .chord-card:nth-child(3) { transform: rotate(-.5deg); background: #e1f5dc; }
+    .chord-card:nth-child(4) { transform: rotate(1.2deg); background: #fff0ad; }
+
+    .chord-card.playing {
+      border-width: 4px;
+      background: var(--blue);
+    }
+
+    .chord-name { font-size: 1.55rem; line-height: 1; }
+    .chord-notes { font-size: .85rem; margin-top: 10px; }
+    .chord-top { font-size: .78rem; background: var(--ink); color: #fff; display: inline-block; padding: 2px 6px; margin-top: 8px; transform: rotate(-2deg); }
+
+    .meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: .9rem;
+      margin: 12px 2px 8px;
+      border-top: 2px dashed #777;
+      border-bottom: 2px dashed #777;
+      padding: 8px 2px;
+    }
+
+    .meta strong { text-decoration: underline wavy var(--pink); }
+
+    .keys {
+      display: grid;
+      grid-template-columns: repeat(15, 1fr);
+      gap: 5px;
+      margin-top: 14px;
+    }
+
+    .key {
+      padding: 30px 2px 9px;
+      border-radius: 4px 4px 9px 7px;
+      border: 2px solid var(--ink);
+      background: #fff;
+      box-shadow: 2px 3px 0 var(--ink);
+      font-size: .72rem;
+      text-align: center;
+    }
+
+    .key.in-chord { background: var(--blue); }
+    .key.top { background: var(--pink); transform: translateY(-5px) rotate(2deg); }
+
+    .fretboard {
+      margin-top: 14px;
+      border: 3px solid var(--ink);
+      border-radius: 14px 5px 12px 7px;
+      padding: 12px;
+      background:
+        repeating-linear-gradient(90deg, transparent 0 12.5%, rgba(23,23,23,.08) 12.5% 12.8%),
+        #ddb98b;
+      box-shadow: 7px 7px 0 var(--ink);
+    }
+
+    .string-row {
+      display: grid;
+      grid-template-columns: 36px repeat(7, 1fr);
+      align-items: center;
+      gap: 6px;
+      padding: 7px 0;
+      border-bottom: 2px solid rgba(23,23,23,.35);
+    }
+
+    .string-row:last-child { border-bottom: none; }
+    .string-label { font-weight: 900; font-size: .85rem; }
+
+    .fret {
+      height: 34px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      background: transparent;
+      display: grid;
+      place-items: center;
+      font-size: .8rem;
+      font-weight: 900;
+    }
+
+    .fret.on { background: var(--blue); color: var(--ink); border-color: var(--ink); }
+    .fret.top { background: var(--pink); color: var(--ink); border-color: var(--ink); transform: scale(1.08) rotate(-4deg); }
+
+    @media (max-width: 600px) {
+      .chords { grid-template-columns: repeat(2, 1fr); }
+      .keys { grid-template-columns: repeat(8, 1fr); }
+      body { padding-top: 18px; }
+      .meta { align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Chord stuff<br>&amp; why it flows</h1>
+    <p>
+      Okay, same 4 chords (C – Am – F – G). Switch between the awkward jumps
+      and the smooth-ish version. Notice how the top note almost becomes a melody!!
+    </p>
+
+    <!-- 1. Progression -->
+    <div class="row">
+      <button id="modeRoot" class="active" type="button">Root Position</button>
+      <button id="modeSmooth" type="button">Smooth Voice Leading</button>
+      <button id="playAll" type="button">▶ Play All</button>
+    </div>
+
+    <div class="chords" id="chordGrid"></div>
+
+    <div class="meta">
+      <span>Total semitone movement: <strong id="distance">0</strong></span>
+      <span>Melody line: <strong id="melodyLine"></strong></span>
+    </div>
+
+    <!-- 2. Minimal piano strip -->
+    <h2>Top-Note Melody Strip</h2>
+    <p>Pink is the highest note (the melody you hear). Tap any key to test it.</p>
+    <div class="keys" id="pianoStrip"></div>
+
+    <!-- 3. 3-string fretboard -->
+    <h2>Guitar: Open vs. Close Triads (G, B, e)</h2>
+    <div class="row">
+      <button id="gOpen" class="active" type="button">Open-ish Top 3</button>
+      <button id="gTriad" type="button">Close Triads</button>
+    </div>
+    <div class="fretboard" id="fretboard"></div>
+  </main>
+
+  <script>
+    const NOTES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
+    const nameOf = (m) => NOTES[m % 12] + (Math.floor(m / 12) - 1);
+
+    const PROGS = {
+      root: [
+        { name: "C",  notes: [48, 52, 55] },
+        { name: "Am", notes: [45, 48, 52] },
+        { name: "F",  notes: [41, 45, 48] },
+        { name: "G",  notes: [43, 47, 50] }
+      ],
+      smooth: [
+        { name: "C",  notes: [48, 52, 55] },
+        { name: "Am", notes: [48, 52, 57] },
+        { name: "F",  notes: [48, 53, 57] },
+        { name: "G",  notes: [47, 50, 55] }
+      ]
+    };
+
+    // Top 3 guitar strings: G3(55), B3(59), E4(64)
+    const GUITAR = {
+      open: [
+        { name: "C",  frets: [0, 1, 0] },
+        { name: "Am", frets: [2, 1, 0] },
+        { name: "F",  frets: [2, 1, 1] },
+        { name: "G",  frets: [0, 0, 3] }
+      ],
+      triad: [
+        { name: "C",  frets: [5, 5, 3] },
+        { name: "Am", frets: [5, 5, 5] },
+        { name: "F",  frets: [5, 6, 5] },
+        { name: "G",  frets: [4, 3, 3] }
+      ]
+    };
+    const STRING_MIDI = [55, 59, 64];
+    const STRING_LABELS = ["e", "B", "G"]; // top-to-bottom visual order
+
+    let mode = "root";
+    let selectedChord = 0;
+    let playingChord = -1;
+    let guitarMode = "open";
+    let audioCtx;
+
+    function playNote(midi, when = 0, len = 0.65) {
+      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "triangle";
+      osc.frequency.value = 440 * Math.pow(2, (midi - 69) / 12);
+
+      const t = audioCtx.currentTime + when;
+      gain.gain.setValueAtTime(0.001, t);
+      gain.gain.exponentialRampToValueAtTime(0.14, t + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + len);
+
+      osc.connect(gain).connect(audioCtx.destination);
+      osc.start(t);
+      osc.stop(t + len + 0.02);
+    }
+
+    function playChord(notes) {
+      notes.forEach((n, i) => playNote(n, i * 0.03, 0.8));
+    }
+
+    function totalDistance(prog) {
+      let sum = 0;
+      for (let i = 0; i < prog.length - 1; i++) {
+        const a = [...prog[i].notes].sort((x, y) => x - y);
+        const b = [...prog[i + 1].notes].sort((x, y) => x - y);
+        for (let v = 0; v < 3; v++) sum += Math.abs(b[v] - a[v]);
+      }
+      return sum;
+    }
+
+    function render() {
+      const prog = PROGS[mode];
+      const grid = document.getElementById("chordGrid");
+      grid.innerHTML = "";
+
+      prog.forEach((ch, i) => {
+        const sorted = [...ch.notes].sort((a, b) => a - b);
+        const top = sorted[sorted.length - 1];
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "chord-card" + (i === playingChord ? " playing" : "");
+        btn.innerHTML = `
+          <div class="chord-name">${ch.name}</div>
+          <div class="chord-notes">${sorted.map(nameOf).join(" ")}</div>
+          <div class="chord-top">Top: ${nameOf(top)}</div>
+        `;
+        btn.onclick = () => {
+          selectedChord = i;
+          playChord(ch.notes);
+          render();
+        };
+        grid.appendChild(btn);
+      });
+
+      document.getElementById("distance").textContent = `${totalDistance(prog)} semitones`;
+      document.getElementById("melodyLine").textContent =
+        prog.map((c) => nameOf(Math.max(...c.notes))).join(" → ");
+
+      renderPiano(prog[selectedChord].notes);
+      renderFretboard();
+    }
+
+    function renderPiano(activeNotes) {
+      const strip = document.getElementById("pianoStrip");
+      strip.innerHTML = "";
+      const topNote = Math.max(...activeNotes);
+      const whiteMidis = [48, 50, 52, 53, 55, 57, 59, 60, 62, 64, 65, 67, 69, 71, 72];
+
+      whiteMidis.forEach((m) => {
+        const key = document.createElement("button");
+        key.type = "button";
+        key.className = "key";
+        if (m === topNote) key.classList.add("top");
+        else if (activeNotes.includes(m)) key.classList.add("in-chord");
+        key.textContent = nameOf(m);
+        key.onclick = () => playNote(m, 0, 0.5);
+        strip.appendChild(key);
+      });
+    }
+
+    function renderFretboard() {
+      const shape = GUITAR[guitarMode][selectedChord];
+      const board = document.getElementById("fretboard");
+      board.innerHTML = "";
+
+      const sounding = shape.frets.map((f, i) => STRING_MIDI[i] + f);
+      const topMidi = Math.max(...sounding);
+
+      // Visual rows: e (index 2), B (index 1), G (index 0)
+      [2, 1, 0].forEach((idx, r) => {
+        const row = document.createElement("div");
+        row.className = "string-row";
+        row.innerHTML = `<div class="string-label">${STRING_LABELS[r]}</div>`;
+
+        for (let f = 0; f <= 6; f++) {
+          const cell = document.createElement("div");
+          cell.className = "fret";
+          const isPlayed = shape.frets[idx] === f;
+          const midi = STRING_MIDI[idx] + f;
+          if (isPlayed) {
+            cell.classList.add(midi === topMidi ? "top" : "on");
+            cell.textContent = f === 0 ? "O" : f;
+          } else {
+            cell.textContent = f === 0 ? "·" : "";
+          }
+          row.appendChild(cell);
+        }
+        board.appendChild(row);
+      });
+    }
+
+    function setMode(next) {
+      mode = next;
+      document.getElementById("modeRoot").classList.toggle("active", mode === "root");
+      document.getElementById("modeSmooth").classList.toggle("active", mode === "smooth");
+      render();
+    }
+
+    document.getElementById("modeRoot").onclick = () => setMode("root");
+    document.getElementById("modeSmooth").onclick = () => setMode("smooth");
+
+    document.getElementById("playAll").onclick = () => {
+      const prog = PROGS[mode];
+      prog.forEach((ch, i) => {
+        setTimeout(() => {
+          playingChord = i;
+          selectedChord = i;
+          playChord(ch.notes);
+          render();
+        }, i * 650);
+      });
+      setTimeout(() => {
+        playingChord = -1;
+        render();
+      }, prog.length * 650);
+    };
+
+    document.getElementById("gOpen").onclick = () => {
+      guitarMode = "open";
+      document.getElementById("gOpen").classList.add("active");
+      document.getElementById("gTriad").classList.remove("active");
+      renderFretboard();
+    };
+
+    document.getElementById("gTriad").onclick = () => {
+      guitarMode = "triad";
+      document.getElementById("gTriad").classList.add("active");
+      document.getElementById("gOpen").classList.remove("active");
+      renderFretboard();
+    };
+
+    render();
+  </script>
+</body>
+</html>
